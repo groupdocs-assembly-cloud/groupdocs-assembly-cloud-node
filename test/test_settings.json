@@ -1,0 +1,6 @@
+{
+    "//": "Get your AppSID and AppKey at https://dashboard.groupdocs.cloud (free registration is required).",
+    "AppSid": "assembly.cloud",
+    "AppKey": "assembly.cloud",
+    "ApiBaseUrl": "https://assembly.qa.groupdocs.cloud"
+}

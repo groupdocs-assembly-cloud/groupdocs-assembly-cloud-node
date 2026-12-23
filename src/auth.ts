@@ -1,18 +1,18 @@
 /*
-* MIT License
-
-* Copyright (c) 2019 GroupDocs Pty Ltd
-
+* The MIT License (MIT)
+*
+* Copyright (c) Aspose Pty Ltd
+*
 * Permission is hereby granted, free of charge, to any person obtaining a copy
 * of this software and associated documentation files (the "Software"), to deal
 * in the Software without restriction, including without limitation the rights
 * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 * copies of the Software, and to permit persons to whom the Software is
 * furnished to do so, subject to the following conditions:
-
+*
 * The above copyright notice and this permission notice shall be included in all
 * copies or substantial portions of the Software.
-
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,9 +22,11 @@
 * SOFTWARE.
 */
 
-import request = require("request");
+import jwt = require("jsonwebtoken");
+import { RawAxiosRequestConfig } from "axios";
+import { invokeApiMethod } from "./api_client";
 import { Configuration } from "./configuration";
-import { invokeApiMethod } from "./requestHelper";
+import qs = require("qs");
 
 /**
  * Authentication logic for api calls
@@ -33,12 +35,8 @@ export interface IAuthentication {
     /**
      * Apply authentication settings to header and query params.
      */
-    applyToRequest(requestOptions: request.Options, configuration: Configuration): void;
+    applyToRequest(requestOptions: RawAxiosRequestConfig, configuration: Configuration): void;
 
-    /**
-     * Handle 401 response.
-     */
-    handle401response(configuration: Configuration);
 }
 
 /**
@@ -47,11 +45,11 @@ export interface IAuthentication {
 export class OAuth implements IAuthentication {
     private accessToken: string;
 
-     /**
-      * Apply authentication settings to header and query params.
-      */
-    public async applyToRequest(requestOptions: request.Options, configuration: Configuration): Promise<void> {
-        if (this.accessToken == null) {
+    /**
+     * Apply authentication settings to header and query params
+     */
+    public async applyToRequest(requestOptions: RawAxiosRequestConfig, configuration: Configuration): Promise<void> {
+        if (this.accessToken == null || !this.isTokenValid()) {
             await this._requestToken(configuration);
         }
 
@@ -62,27 +60,44 @@ export class OAuth implements IAuthentication {
         return Promise.resolve();
     }
 
-    /**
-     * Handle 401 response.
-     */
-    public async handle401response(configuration: Configuration) {
-        await this._requestToken(configuration);
-    }
-
     private async _requestToken(configuration: Configuration): Promise<void> {
-        const requestOptions: request.Options = {
-            method: "POST",
-            json: true,
-            uri: configuration.baseUrl + "/connect/token",
-            form: {
-                grant_type: "client_credentials",
-                client_id: configuration.appSID,
-                client_secret: configuration.appKey,
-            },
+        const requestOptions: RawAxiosRequestConfig = {
+          method: "post",
+          headers: { "content-type": "application/x-www-form-urlencoded" },
+          maxBodyLength: Infinity,
+          url: configuration.apiBaseUrl + "/connect/token",
+          data : qs.stringify({
+                    grant_type: "client_credentials",
+                    client_id: configuration.appSid,
+                    client_secret: configuration.appKey,
+                }),
         };
-
+        
         const response = await invokeApiMethod(requestOptions, configuration, true);
-        this.accessToken = response.body.access_token;
+        this.accessToken = response.data.access_token;
+
         return Promise.resolve();
     }
+
+    private isTokenValid() {
+        try {
+          const decodedToken = jwt.decode(this.accessToken) as jwt.JwtPayload;
+          
+          if (!decodedToken) {
+            console.log("Invalid token.");
+            return;
+          }
+          
+          const expirationTime = decodedToken.exp;
+          const currentTime = Math.floor(Date.now() / 1000);
+          
+          if (currentTime <= expirationTime) {
+            return true;
+          } else {
+            return false;
+          }
+        } catch (error) {
+          return false;
+        }
+      }      
 }

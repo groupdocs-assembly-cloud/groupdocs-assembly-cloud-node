@@ -1,18 +1,18 @@
 /*
-* MIT License
-
-* Copyright (c) 2019 GroupDocs Pty Ltd
-
+* The MIT License (MIT)
+*
+* Copyright (c) Aspose Pty Ltd
+*
 * Permission is hereby granted, free of charge, to any person obtaining a copy
 * of this software and associated documentation files (the "Software"), to deal
 * in the Software without restriction, including without limitation the rights
 * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 * copies of the Software, and to permit persons to whom the Software is
 * furnished to do so, subject to the following conditions:
-
+*
 * The above copyright notice and this permission notice shall be included in all
 * copies or substantial portions of the Software.
-
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +22,7 @@
 * SOFTWARE.
 */
 
-import { enumsMap, typeMap } from "../model/model";
+import { enumsMap, typeMap } from "./model";
 
 const primitives = [
     "string",
@@ -36,12 +36,12 @@ const primitives = [
 ];
 
 /**
- * Serialisation helper.
+ * Serializer
  */
-export class ObjectSerializer {
+export class Serializer {
 
     /**
-     * Serilize object to json string.
+     * Serialize object to json string.
      */
     public static serialize(data: any, type: string) {
         if (data === undefined) {
@@ -55,7 +55,7 @@ export class ObjectSerializer {
             for (const index in data) {
                 if (data.hasOwnProperty(index)) {
                     const date = data[index];
-                    transformedData.push(ObjectSerializer.serialize(date, subType));
+                    transformedData.push(Serializer.serialize(date, subType));
                 }
             }
             return transformedData;
@@ -75,7 +75,11 @@ export class ObjectSerializer {
             for (const index in attributeTypes) {
                 if (attributeTypes.hasOwnProperty(index)) {
                     const attributeType = attributeTypes[index];
-                    instance[attributeType.baseName] = ObjectSerializer.serialize(data[attributeType.name], attributeType.type);
+                    if (data[attributeType.name] instanceof Object) {
+                        instance[attributeType.baseName] = Serializer.serialize(data[attributeType.name], data[attributeType.name].constructor.name);
+                    } else {
+                        instance[attributeType.baseName] = Serializer.serialize(data[attributeType.name], attributeType.type);
+                    }
                 }
             }
             return instance;
@@ -83,11 +87,11 @@ export class ObjectSerializer {
     }
 
     /**
-     * Deserialize object from json string
+     * Construct object from json string
      */
     public static deserialize(data: any, type: string) {
         // polymorphism may change the actual type.
-        type = ObjectSerializer.findCorrectType(data, type);
+        type = Serializer.findCorrectType(data, type);
         if (data === undefined || data === null) {
             return data;
         } else if (primitives.indexOf(type.toLowerCase()) !== -1) {
@@ -99,12 +103,12 @@ export class ObjectSerializer {
             for (const index in data) {
                 if (data.hasOwnProperty(index)) {
                     const date = data[index];
-                    transformedData.push(ObjectSerializer.deserialize(date, subType));
+                    transformedData.push(Serializer.deserialize(date, subType));
                 }
             }
             return transformedData;
         } else if (type === "Date") {
-            return new Date(data);
+            return new Date(Date.parse(data));
         } else {
             if (enumsMap[type]) {// is Enum
                 return data;
@@ -119,7 +123,7 @@ export class ObjectSerializer {
                 if (attributeTypes.hasOwnProperty(index)) {
                     const attributeType = attributeTypes[index];
                     if (data.hasOwnProperty(attributeType.baseName)) {
-                        instance[attributeType.name] = ObjectSerializer.deserialize(data[attributeType.baseName], attributeType.type);
+                        instance[attributeType.name] = Serializer.deserialize(data[attributeType.baseName], attributeType.type);
                     }
                 }
             }
@@ -128,7 +132,7 @@ export class ObjectSerializer {
     }
 
     private static findCorrectType(data: any, expectedType: string) {
-        if (data === undefined) {
+        if (data === undefined || data === null) {
             return expectedType;
         } else if (primitives.indexOf(expectedType.toLowerCase()) !== -1) {
             return expectedType;

@@ -1,10 +1,10 @@
 {
   "name": "groupdocs-assembly-cloud",
-  "version": "21.1.0",
+  "version": "26.12.0",
   "description": "GroupDocs.Assembly Cloud SDK for Node.js",
-  "homepage": "https://products.groupdocs.cloud",
+  "homepage": "https://products.groupdocs.cloud/assembly",
   "author": {
-    "name": "Evgeny Ivanov"
+    "name": "GroupDocs"
   },
   "license": "MIT",
   "engines": {
@@ -12,47 +12,46 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/groupdocs-assembly-cloud/groupdocs-assembly-cloud-node.git"
+    "url": "https://github.com/groupdocs-assembly-cloud/groupdocs-assembly-cloud-node"
   },
   "keywords": [
-    "Cloud",
     "GroupDocs",
+    "Cloud",
     "Assembly"
   ],
   "readmeFilename": "README.md",
-  "main": "dist/api.js",
-  "types": "dist/api.d.ts",
+  "main": "lib/assembly_api.js",
+  "types": "lib/assembly_api.d.ts",
   "scripts": {
-    "test": "mocha -r ts-node/register test/**/*.ts --timeout 40000 --reporter mocha-jenkins-reporter",
-    "test-jenkins": "cross-env JUNIT_REPORT_PATH=reports/test_report.xml mocha -r ts-node/register test/**/*.ts --timeout 40000 --reporter mocha-jenkins-reporter",
-    "lint": "tslint src/{,**/}*.ts test/{,**/}*.ts -t verbose --project ./tsconfig.json",
-    "gulp": "gulp"
+    "clean": "rimraf ./lib && rimraf ./node_modules",
+    "lint": "npm install --no-save && tslint src/{,**/}*.ts test/{,**/}*.ts -t verbose --project ./tsconfig.json",
+    "test": "mocha -r ts-node/register \"test/**/*.ts\" --timeout 180000 --reporter spec",
+    "build:dev": "rimraf ./lib && npm install --no-save && tsc --build ./tsconfig-dev.json",
+    "build:lib": "rimraf ./lib && npm install --no-save && tsc --build ./tsconfig.json",
+    "build:package": "npm pack"
   },
   "dependencies": {
-    "@types/request": "^2.48.4",
-    "blob": "^0.1.0",
-    "request": "^2.88.2",
-    "request-debug": "^0.2.0",
-    "uuid": "^7.0.3"
+    "axios": "^1.22.0",
+    "form-data": "^4.0.7",
+    "jsonwebtoken": "^9.0.3",
+    "qs": "^6.17.1"
   },
   "devDependencies": {
-    "@types/chai": "^4.2.11",
-    "@types/mocha": "^7.0.2",
+    "@types/chai": "^4.2.14",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/mocha": "^5.2.7",
+    "@types/node": "^12.19.15",
+    "@types/qs": "^6.9.7",
     "chai": "^4.2.0",
-    "cross-env": "^7.0.2",
-    "cucumber": "^6.0.5",
-    "del": "^5.1.0",
-    "gulp": "^4.0.2",
-    "gulp-cucumber": "0.0.24",
-    "gulp-typescript": "^5.0.1",
-    "gulp-util": "^3.0.8",
-    "mocha": "^7.2.0",
-    "mocha-cases": "^0.3.0",
-    "mocha-jenkins-reporter": "^0.4.3",
-    "mocha-sinon": "^2.1.2",
-    "sinon": "^9.0.2",
-    "ts-node": "^8.8.2",
-    "tslint": "6.1.1",
-    "typescript": "^3.8.3"
+    "mocha": "12.0.3",
+    "ts-node": "^8.6.2",
+    "tslint": "^6.1.0",
+    "typescript": "^5.1.6"
+  },
+  "overrides": {
+    "mocha": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.9"
+    }
   }
 }

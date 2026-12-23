@@ -1,1 +1,0 @@
-docker run -v %cd%:/node -w="/node" --rm -it node:latest bash

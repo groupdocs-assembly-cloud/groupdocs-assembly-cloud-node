@@ -1,5 +1,6 @@
 **/*
-!dist/**/*
+!lib/**/*
+lib/**/*.tsbuildinfo
 !package.json
 !LICENSE
 !README.md

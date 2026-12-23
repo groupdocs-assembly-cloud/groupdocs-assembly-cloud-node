@@ -1,18 +1,18 @@
 /*
-* MIT License
-
-* Copyright (c) 2019 GroupDocs Pty Ltd
-
+* The MIT License (MIT)
+*
+* Copyright (c) Aspose Pty Ltd
+*
 * Permission is hereby granted, free of charge, to any person obtaining a copy
 * of this software and associated documentation files (the "Software"), to deal
 * in the Software without restriction, including without limitation the rights
 * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 * copies of the Software, and to permit persons to whom the Software is
 * furnished to do so, subject to the following conditions:
-
+*
 * The above copyright notice and this permission notice shall be included in all
 * copies or substantial portions of the Software.
-
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,55 +22,52 @@
 * SOFTWARE.
 */
 
-import { IAuthentication, OAuth  } from "../internal/auth";
-const defaultBasePath = "https://api.groupdocs.cloud";
-
 /**
- * Assembly API configuration
+ * Describes test file: it is stored locally in test/test_files/<fileName> and in the cloud storage at <folder><fileName>
  */
-export class Configuration {
-    /**
-     * Authentication.
-     */
-    public authentication: IAuthentication;
+export class TestFile {
 
     /**
-     * App SID.
+     * ODT template with a table
      */
-    public appSID: string;
+    public static TableTemplate: TestFile = new TestFile("TableFeatures.odt", "assembly-sdk-tests/");
 
     /**
-     * App key.
+     * JSON data for the template with a table
      */
-    public appKey: string;
+    public static TableData: TestFile = new TestFile("TableData.json", "assembly-sdk-tests/");
 
     /**
-     * Base Url.
+     * File that should not exist in storage
      */
-    public baseUrl: string = defaultBasePath;
+    public static NotExist: TestFile = new TestFile("not-exist.odt", "assembly-sdk-tests/");
 
     /**
-     *  Gets or sets a value indicating whether debug mode. In debug mode all requests and responses are logged to console.
+     * Files to upload to the storage before the tests
      */
-    public debugMode: boolean;
-
-
-    constructor(appSID: string, appKey: string, baseUrl?: string, debugMode?: boolean) {
-        if (baseUrl) {
-            this.baseUrl = baseUrl;
-        }
-
-        this.appSID = appSID;
-        this.appKey = appKey;
-        this.debugMode = debugMode;
-
-        this.authentication = new OAuth() as IAuthentication;
+    public static GetTestFiles(): TestFile[] {
+        return [TestFile.TableTemplate, TestFile.TableData];
     }
 
     /**
-     * Returns api base url
+     * File name
      */
-    public getApiBaseUrl(): string {
-        return this.baseUrl + "/v1.0";
+    public fileName: string;
+
+    /**
+     * Folder where file is located
+     */
+    public folder: string;
+
+    private constructor(fileName: string, folder: string) {
+        this.fileName = fileName;
+        this.folder = folder;
+    }
+
+    /**
+     * Returns test file path in the storage
+     */
+    public GetPath(): string {
+        return this.folder + this.fileName;
     }
 }
